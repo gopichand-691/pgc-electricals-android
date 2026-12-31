@@ -1,6 +1,8 @@
 
 name: Extract PGC Electricals Android Project
 
+name: Extract PGC Electricals Android Project
+
 on:
   workflow_dispatch:
 
@@ -15,23 +17,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android ZIP
+      - name: Extract Android project
         run: |
-          ZIP=$(find . -maxdepth 1 -type f -iname 'PGC_Electricals_Android_Java_Starter*.zip' | head -n 1)
+          mkdir -p android-project
+          unzip -o PGC_Electricals_Android_Java_Starter.zip -d android-project
+          cp -R android-project/. .
+          rm -rf android-project
 
-          if [ -z "$ZIP" ]; then
-            echo "Android ZIP file not found"
-            exit 1
-          fi
-
-          unzip -o "$ZIP" -d .
-
-      - name: Save extracted project
+      - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "Extract PGC Electricals Android project"
-
-      - name: Push extracted files
-        run: git push
+          git add .
+          git diff --cached --quiet || git commit -m "Extract Android Java project"
+          git push
